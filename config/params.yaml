@@ -1,0 +1,47 @@
+block_detector_node:
+  ros__parameters:
+    # 视频源: "0" 表示默认 USB 摄像头, 也可填 "/dev/video0" 或图片/视频文件路径
+    source: "0"
+    frame_width: 640
+    frame_height: 480
+    target_fps: 60.0
+    publish_debug_image: true
+    show_window: true
+
+    # 识别后端: "opencv" (默认, 无需训练, 轻松 >100Hz) 或 "yolo" (加分项, 需提供权重路径)
+    backend: "opencv"
+    yolo_model: ""
+    yolo_conf: 0.5
+
+    # 相机内参矩阵 (请务必用 scripts/calibrate_camera.py 标定你自己的摄像头后替换!)
+    camera_fx: 615.0
+    camera_fy: 615.0
+    camera_cx: 320.0
+    camera_cy: 240.0
+    dist_coeffs: [0.0, 0.0, 0.0, 0.0, 0.0]
+
+    # 三种物块单面的实际物理边长 (单位: 米, 请按你实测的物块尺寸修改)
+    red_size_m: 0.10
+    blue_size_m: 0.10
+    red_blue_size_m: 0.05
+
+    # 最小轮廓面积 (像素^2), 过滤环境噪点
+    min_area_px: 400
+
+    # 加分项: 参照点相对摄像头光心的偏移量 (支持运行期间 ros2 param set 动态修改!)
+    # 相机光学坐标系: X向右, Y向下, Z向前 (单位: 米 / 度)
+    # p_ref = R(roll, pitch, yaw) @ p_cam + [ref_offset_x, ref_offset_y, ref_offset_z]
+    ref_offset_x: 0.0
+    ref_offset_y: 0.0
+    ref_offset_z: 0.0
+    ref_roll_deg: 0.0
+    ref_pitch_deg: 0.0
+    ref_yaw_deg: 0.0
+
+    # HSV 颜色阈值 (可用 scripts/hsv_tuner.py 在现场光照下微调)
+    red1_lower: [0, 110, 70]
+    red1_upper: [10, 255, 255]
+    red2_lower: [170, 110, 70]
+    red2_upper: [180, 255, 255]
+    blue_lower: [100, 110, 70]
+    blue_upper: [130, 255, 255]
