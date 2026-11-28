@@ -288,8 +288,9 @@ class BlockDetectorNode(Node):
             pa.poses.append(pose)
         self.pub_poses.publish(pa)
 
-        # 3. Optional visualization
-        if self.publish_debug or self.show_window:
+        # 3. Optional visualization (throttle GUI refresh to every 3rd frame so topic stays >=60Hz in VM)
+        self._vis_cnt = getattr(self, "_vis_cnt", 0) + 1
+        if (self.publish_debug or self.show_window) and (self._vis_cnt % 3 == 0):
             vis = self.detector.draw_overlay(frame, detections, self._fps)
             if self.publish_debug and self.pub_debug.get_subscription_count() > 0:
                 img_msg = self.bridge.cv2_to_imgmsg(vis, encoding="bgr8")

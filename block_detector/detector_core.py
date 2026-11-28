@@ -82,6 +82,8 @@ class BlockDetectorCore:
         self._kernel_open = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3))
         self._kernel_close = cv2.getStructuringElement(cv2.MORPH_RECT, (7, 7))
         self.set_reference_offset(ref_offset_m, ref_rpy_deg)
+        self._ema_xyz = {}
+        self._ema_alpha = 0.35
 
         if self.backend == "yolo" and yolo_model_path:
             from ultralytics import YOLO  # Lazy import so OpenCV-only mode needs no torch
@@ -183,6 +185,9 @@ class BlockDetectorCore:
         return self._detect_opencv(frame_bgr)
 
     def _detect_opencv(self, frame_bgr: np.ndarray) -> List[BlockDetection]:
+        h_in, w_in = frame_bgr.shape[:2]
+        if w_in > 640:
+            frame_bgr = cv2.resize(frame_bgr, (640, int(h_in * 640 / w_in)), interpolation=cv2.INTER_LINEAR)
         hsv = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2HSV)
         gray = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2GRAY)
 
@@ -202,6 +207,7 @@ class BlockDetectorCore:
         contours, _ = cv2.findContours(mask_all, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         detections: List[BlockDetection] = []
 
+        contours = sorted(contours, key=cv2.contourArea, reverse=True)[:6]
         for cnt in contours:
             area = cv2.contourArea(cnt)
             if area < self.min_area_px:
@@ -240,6 +246,10 @@ class BlockDetectorCore:
             corners = self._extract_corners(cnt, gray)
             side_m = float(self.block_sizes_m.get(block_type, 0.10))
             cam_xyz, est_len_m = self._solve_square_pnp(corners, side_m)
+            prev = self._ema_xyz.get(block_type)
+            if prev is not None and np.linalg.norm(cam_xyz - prev) < 0.25:
+                cam_xyz = self._ema_alpha * cam_xyz + (1.0 - self._ema_alpha) * prev
+            self._ema_xyz[block_type] = cam_xyz.copy()
             ref_xyz = self._transform_to_ref(cam_xyz)
 
             detections.append(
@@ -280,6 +290,10 @@ class BlockDetectorCore:
             )
             side_m = float(self.block_sizes_m.get(block_type, 0.10))
             cam_xyz, est_len_m = self._solve_square_pnp(corners, side_m)
+            prev = self._ema_xyz.get(block_type)
+            if prev is not None and np.linalg.norm(cam_xyz - prev) < 0.25:
+                cam_xyz = self._ema_alpha * cam_xyz + (1.0 - self._ema_alpha) * prev
+            self._ema_xyz[block_type] = cam_xyz.copy()
             ref_xyz = self._transform_to_ref(cam_xyz)
             detections.append(
                 BlockDetection(

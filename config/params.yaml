@@ -26,7 +26,7 @@ block_detector_node:
     red_blue_size_m: 0.05
 
     # 最小轮廓面积 (像素^2), 过滤环境噪点
-    min_area_px: 400
+    min_area_px: 200
 
     # 加分项: 参照点相对摄像头光心的偏移量 (支持运行期间 ros2 param set 动态修改!)
     # 相机光学坐标系: X向右, Y向下, Z向前 (单位: 米 / 度)
@@ -39,9 +39,9 @@ block_detector_node:
     ref_yaw_deg: 0.0
 
     # HSV 颜色阈值 (可用 scripts/hsv_tuner.py 在现场光照下微调)
-    red1_lower: [0, 110, 70]
+    red1_lower: [0, 75, 50]
     red1_upper: [10, 255, 255]
-    red2_lower: [170, 110, 70]
+    red2_lower: [170, 75, 50]
     red2_upper: [180, 255, 255]
-    blue_lower: [100, 110, 70]
+    blue_lower: [95, 75, 50]
     blue_upper: [130, 255, 255]
