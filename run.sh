@@ -6,7 +6,7 @@ set -e
 #   bash run.sh                           # 默认打开 0 号摄像头
 #   bash run.sh scripts/sample_blocks.png # 使用本地测试图片运行
 
-SOURCE_ARG="${1:-0}"; [ -f "$SOURCE_ARG" ] && SOURCE_ARG="$(realpath "$SOURCE_ARG")"; [ -f "$SOURCE_ARG" ] && SOURCE_ARG="$(realpath "$SOURCE_ARG")"
+SOURCE_ARG="${1:-0}"; [ -f "$SOURCE_ARG" ] && SOURCE_ARG="$(realpath "$SOURCE_ARG")"; [ -f "$SOURCE_ARG" ] && SOURCE_ARG="$(realpath "$SOURCE_ARG")"; [ -f "$SOURCE_ARG" ] && SOURCE_ARG="$(realpath "$SOURCE_ARG")"
 PKG_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WS_DIR="$HOME/ros2_block_ws"
 
